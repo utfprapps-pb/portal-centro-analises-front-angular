@@ -33,6 +33,9 @@ export class SolicitarFormComponent extends FormCrud<Solicitation> implements Af
     public activeIndexTermsOfUse: number[] = [];
     public termosDeUso: SolicitationTermsOfUse[] = [];
 
+    public readonly urlAgendamento: string =
+        'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ1vmRIyspFXUqdFFL1lDhJ2fopiVVni-85CdD9F1O5zUq8etJmlTg1rXRHSxFZ85MEpOUavdZEa';
+
     constructor(
         protected override readonly injector: Injector,
         protected override readonly service: SolicitationService,
@@ -72,8 +75,23 @@ export class SolicitarFormComponent extends FormCrud<Solicitation> implements Af
         }
     }
 
+    public onChangeAcompanhaProcesso(acompanha: boolean): void {
+        if (!acompanha && this.object?.form) {
+            this.object.form.aceiteAgendamento = false;
+        }
+    }
+
     public disableButtonAvancar(): boolean {
-        if (this.activeStep == 3) {
+        if (this.activeStep == 2) {
+            const form = this.object?.form;
+            if (form == null || form.acompanhaProcesso == null) {
+                return true; // Precisa responder Sim ou Não
+            }
+            if (form.acompanhaProcesso === true && !form.aceiteAgendamento) {
+                return true; // Precisa concordar com os termos do agendamento
+            }
+            return false;
+        } else if (this.activeStep == 3) {
             if ((this.object.form == null || ObjectUtils.isEmpty(this.object.form.amostras) ||
                 ObjectUtils.isEmpty(this.object.form.amostras[0].identification))) {
                 return true;
