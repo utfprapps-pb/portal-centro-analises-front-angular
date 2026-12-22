@@ -11,8 +11,8 @@
                 [ngModel]="innerObject"
                 [disabled]="isOptionDisabled(option)"
                 (onClick)="writeValue(option)"/>
-            <label [for]="option.guid" class="ms-2" [ngClass]="{'disabled' : isOptionDisabled(option)}">
-                {{ option.value }}
+            <label [for]="option.guid" class="ms-2" [ngClass]="{'disabled' : isOptionDisabled(option)}"
+                [innerHTML]="option.value">
             </label>
         </div>
         <!-- <invalid-info #invalid class="mr-icon-1" [causes]="invalidCause"></invalid-info> -->
