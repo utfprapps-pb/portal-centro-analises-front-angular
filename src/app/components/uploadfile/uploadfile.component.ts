@@ -52,9 +52,12 @@ export class UploadfileComponent extends CompCtrlContainer implements ControlVal
     @Input() visualizer: boolean = true;
     @Input() uploader: boolean = true;
     @Input() multiple: boolean = true;
+    /** Não é mais usado: a API grava na pasta do usuário logado. Mantido para os templates. */
     @Input() bucket: string = null;
 
     private subscriptions: Subscription[] = []
+    /** URLs blob: criadas aqui; liberadas no ngOnDestroy. */
+    private objectUrls: string[] = [];
 
     constructor(
         private config: PrimeNGConfig,
@@ -93,14 +96,13 @@ export class UploadfileComponent extends CompCtrlContainer implements ControlVal
                 sub.unsubscribe();
             }
         }
+        for (const url of this.objectUrls) {
+            URL.revokeObjectURL(url);
+        }
+        this.objectUrls = [];
     }
 
     public onBeforeUpload(event: UploadEvent): void {
-        if (ObjectUtils.isEmpty(this.bucket)) {
-            alert("UploadFile sem bucket configurado");
-            console.error('UploadFile sem bucket configurado', this);
-        }
-
         let count = 0;
         for (let file of event.files) {
             if (file.size > this.size) {
@@ -129,10 +131,11 @@ export class UploadfileComponent extends CompCtrlContainer implements ControlVal
             if (file.type.includes('image')) {
                 const novoBlob: Blob = new Blob([file], { type: file.type });
                 uploadingFile.url = URL.createObjectURL(novoBlob);
+                this.objectUrls.push(uploadingFile.url);
             }
             this.uploading.push(uploadingFile);
             this.subscriptions.push(
-                this.service.postFile(file, this.bucket).subscribe((event) => {
+                this.service.postFile(file).subscribe((event) => {
                     const subindo: Attachment = this.uploading.find(it => it.fileName == file.name);
                     if (subindo) {
                         if (event.type === HttpEventType.UploadProgress && event.total) {
@@ -140,6 +143,10 @@ export class UploadfileComponent extends CompCtrlContainer implements ControlVal
                         }
                     }
                     if (event instanceof HttpResponse) {
+                        // A prévia local já existe; evita baixar de volta a imagem recém-enviada.
+                        if (event.body && uploadingFile.url) {
+                            event.body.url = uploadingFile.url;
+                        }
                         if (this.multiple) {
                             if (ObjectUtils.isEmpty(this.innerValue)) {
                                 this.innerValue = [];
@@ -251,24 +258,30 @@ export class UploadfileComponent extends CompCtrlContainer implements ControlVal
             if (value != null) {
                 if (Array.isArray(value)) {
                     for (const attachment of value) {
-                        if (ObjectUtils.isEmpty(attachment.url)) {
-                            this.service.getUrl(attachment).then(data => {
-                                attachment.url = data;
-                            });
-                        }
+                        this.loadPreview(attachment);
                     }
                 } else {
-                    if (ObjectUtils.isEmpty(value.url)) {
-                        this.service.getUrl(value).then(data => {
-                            value.url = data;
-                        });
-                    }
+                    this.loadPreview(value);
                 }
             }
 
             this.onChange(value);
             this.onChangeEventEmitter.emit(value);
         }
+    }
+
+    /** Só imagens têm prévia; os demais arquivos mostram apenas o ícone. */
+    private loadPreview(attachment: Attachment): void {
+        if (ObjectUtils.isNotEmpty(attachment.url) || 'fa fa-file-image' != this.getFileIcon(attachment)
+            || ObjectUtils.isEmpty(attachment.bucket) || ObjectUtils.isEmpty(attachment.fileHash)) {
+            return;
+        }
+        this.service.getObjectUrl(attachment).then(url => {
+            this.objectUrls.push(url);
+            attachment.url = url;
+        }).catch(() => {
+            // Sem prévia: o template mostra o ícone do arquivo.
+        });
     }
 
     @Input() set disabled(value: any) {
