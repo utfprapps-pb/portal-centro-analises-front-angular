@@ -20,6 +20,8 @@ export class SolicitationForm extends ZModel {
     solicitation: Solicitation = null;
     retirada: RetiradaAmostra = RetiradaAmostra.FALSE;
     citacao: boolean = false;
+    acompanhaProcesso: boolean = null;
+    aceiteAgendamento: boolean = false;
     amostras: SolicitationAmostra[] = [];
 
     // AA

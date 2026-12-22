@@ -16,18 +16,18 @@
                     </ng-template>
                     <ng-template pTemplate="content">
                         <h2 class="text-center pb-2 text-decoration-underline text-danger">
-                            IMPORTANTE
-                        </h2>
+                            Solicita-se que:
+                        </h2>   
                         <p>
-                            Solicita-se que o nome <b>CENTRAL DE ANÁLISES &minus; UTFPR Campus Pato
-                                Branco</b>
-                            seja mencionado nos agradecimentos em todos os tipos de publicações que
-                            resultarem da utilização de suas instalações.
+                            a) O usuário respeite as informações e os compromissos assumidos neste formulário;
                         </p>
+                        <br>
                         <p>
-                            Solicita-se que os arquivos com as referências de todos os tipos de trabalhos
-                            (comunicações em congressos, trabalhos completos, monografias, etc.) sejam
-                            enviados para o e-mail da Central de Análises.
+                            b) Mencione a <b>Central de Análises &minus; UTFPR, Campus Pato Branco</b>, nos agradecimentos de todas as publicações decorrentes da utilização de suas instalações;
+                        </p>
+                        <br>
+                        <p>
+                            c) Siga as instruções de preparo de amostras.
                         </p>
                     </ng-template>
                 </p-stepperPanel>
@@ -111,7 +111,11 @@
                                         <b>RETIRADA</b>
                                         <div class="row mb-2">
                                             <div class="col-24">
-                                                Deseja buscar/obter suas amostras já analisadas de volta?
+                                                Caso o usuário tenha interesse em retirar as amostras após as 
+                                                análises, elas ficarão guardadas no laboratório disponíveis 
+                                                para retirada por até 30 dias após o envio dos resultados da 
+                                                análise. Após esse período, serão descartadas. Deseja retirar 
+                                                as amostras? 
                                                 <div class="row mb-2">
                                                     <div class="col-24">
                                                         <radio-button [(ngModel)]="object.form.retirada"
@@ -126,9 +130,9 @@
                                         <b>REPETIÇÃO DE ANÁLISES</b>
                                         <div class="row mb-2">
                                             <div class="col-24">
-                                                Caso seja necessário repetir a análise de alguma amostra,
-                                                entrar em contato
-                                                dentro do prazo de 7 dias.
+                                                Caso seja necessário repetir a análise de alguma amostra, 
+                                                o usuário deverá entrar em contato dentro do prazo de 7 
+                                                dias após o envio dos resultados. 
                                             </div>
                                         </div>
                                     </li>
@@ -137,15 +141,77 @@
                                         <div class="row mb-2">
                                             <div class="col-24">
                                                 <p>
-                                                    Seguindo Protocolo de "Normas Gerais de Gerenciamento de
-                                                    Resíduos Químicos
-                                                    no Instituto de Química - Unesp Revisão 2017" e também do
-                                                    guia da UTFPR,
-                                                    para RESÍDUOS DE LABORATÓRIOS. (acessados em :
+                                                    O descarte deverá seguir o protocolo “Normas Gerais de Gerenciamento de Resíduos 
+                                                    Químicos no Instituto de Química – Unesp” (revisão de 2017), bem como as orientações 
+                                                    do Guia da UTFPR para Resíduos de Laboratório, acessado em: 
                                                     <a href="https://drive.google.com/file/d/1VpqnpSd0GMohhL2BKlZsaKlpr7sxdRKc/view"
                                                         target="_blank">
-                                                        https://drive.google.com/file/d/1VpqnpSd0GMohhL2BKlZsaKlpr7sxdRKc/view</a>)
+                                                        https://drive.google.com/file/d/1VpqnpSd0GMohhL2BKlZsaKlpr7sxdRKc/view</a>
                                                 </p>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="mb-2">
+                                        <b>ACOMPANHAMENTO DO PROCESSO</b>
+                                        <div class="row mb-2">
+                                            <div class="col-24">
+                                                O usuário irá acompanhar o processo?
+                                                <div class="mt-2">
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio"
+                                                            id="acompanhaNao" name="acompanhaProcesso"
+                                                            [value]="false"
+                                                            [ngModel]="object.form.acompanhaProcesso"
+                                                            (ngModelChange)="object.form.acompanhaProcesso = $event; onChangeAcompanhaProcesso($event)">
+                                                        <label class="form-check-label" for="acompanhaNao">Não</label>
+                                                    </div>
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio"
+                                                            id="acompanhaSim" name="acompanhaProcesso"
+                                                            [value]="true"
+                                                            [ngModel]="object.form.acompanhaProcesso"
+                                                            (ngModelChange)="object.form.acompanhaProcesso = $event; onChangeAcompanhaProcesso($event)">
+                                                        <label class="form-check-label" for="acompanhaSim">Sim</label>
+                                                    </div>
+                                                </div>
+
+                                                <ng-container *ngIf="object.form.acompanhaProcesso === true">
+                                                    <div class="mt-3">
+                                                        <b>a) Marque um horário, selecionando entre os disponíveis:</b>
+                                                        <div class="mt-1">
+                                                            <a class="btn btn-sm btn-outline-primary"
+                                                                [href]="urlAgendamento" target="_blank"
+                                                                rel="noopener noreferrer">
+                                                                <i class="fa fa-calendar"></i>
+                                                                Abrir calendário de agendamento
+                                                            </a>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mt-3">
+                                                        <b>b) Estou ciente e concordo com os termos a seguir:</b>
+                                                        <ul class="mt-1">
+                                                            <li>
+                                                                O usuário deve chegar à Central de Análises no horário
+                                                                selecionado no calendário Google. Em caso de atraso, a
+                                                                reserva será transferida para outro usuário após 15
+                                                                minutos.
+                                                            </li>
+                                                            <li>
+                                                                Caso não possa comparecer no horário marcado, o usuário
+                                                                deve avisar o responsável pelo equipamento com, no
+                                                                mínimo, 24 horas de antecedência.
+                                                            </li>
+                                                            <li>
+                                                                Deve-se respeitar os horários combinados, de modo a não
+                                                                interferir nos agendamentos de outros usuários.
+                                                            </li>
+                                                        </ul>
+                                                        <checkbox [(ngModel)]="object.form.aceiteAgendamento" required
+                                                            compCtrl="aceiteAgendamento"
+                                                            [label]="'Estou ciente e concordo com os termos acima.'" />
+                                                    </div>
+                                                </ng-container>
                                             </div>
                                         </div>
                                     </li>

@@ -1,8 +1,8 @@
 export enum DescarteOrganico {
-    SOH = 'Solventes Orgânicos Halogenados',
-    SONHME5 = 'Solventes organicos não-halogenados com MENOS de 5% de água',
-    SONHMA5 = 'Solventes organicos não-halogenados com MAIS de 5% de água',
-    OTHER = 'Outros...'
+    SOH = 'Solvente orgânico halogenado',
+    SONHME5 = 'Solvente orgânico não halogenado com <b>teor de água de até 5% </b>',
+    SONHMA5 = 'Solvente orgânico não halogenado com <b>teor de água superior a 5% </b>',
+    OTHER = 'Outro'
 }
 
 export function getDescarteOrganicoColor(value: 'SOH' | 'SONHME5' | 'SONHMA5' | 'OTHER') {
